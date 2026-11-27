@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareerAI Advisor
 
-## Getting Started
+Offline-first web app for engineering and tech career guidance. Students can match skills to roles, explore 20 engineering branches, take a career quiz, build weekly study plans, and practice interview questions — all in the browser, with no backend or API keys.
 
-First, run the development server:
+**Live repo:** [siddhpurahetvi007-lang/career-ai-advisor-webVersion](https://github.com/siddhpurahetvi007-lang/career-ai-advisor-webVersion)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+| Screen | What it does |
+| --- | --- |
+| **Dashboard** | Overview of last skill analysis, saved favorites, and shortcuts into matching, quiz, and fields. |
+| **Skill match** | Paste your stack (languages, tools, coursework). The matcher scores you against career skill lists and returns the top 8 fits, plus matched vs missing skills. |
+| **Career quiz** | 10 preference questions. Answers score toward career IDs and surface ranked recommendations. |
+| **Engineering fields** | Browse 20 branches (CSE, IT, AI/ML, Mechanical, Civil, ECE, Robotics, and more) with core subjects, skills, languages, and typical paths. |
+| **Career detail** | Companies, hackathons, competitions, roadmaps, project ideas, and personal notes for a selected role. |
+| **Favorites** | Star careers and keep notes for later. |
+| **Planner** | Generate a 4–8 week checklist from a career roadmap, mark tasks done, export as text. |
+| **Interview prep** | Expandable Q&A for general, technical, and role-style prompts. |
+| **Settings** | Font scale, replay onboarding, export JSON backup, or clear local data. |
+
+Progress (favorites, notes, checklists, plans, last analysis) is saved in `localStorage` under `career_ai_advisor_state_v1`. Nothing is sent to a server.
+
+Skill matching is a local token overlap against curated skill lists — it is not a live LLM call.
+
+## Tech stack
+
+- [Next.js](https://nextjs.org/) 16 (App Router)
+- React 19 + TypeScript
+- Tailwind CSS 4
+- [Lucide](https://lucide.dev/) icons
+- `canvas-confetti` for quiz completion
+
+Node.js 18+ is recommended.
+
+## Getting started
+
+
+Open https://bucolic-starship-b6f7d1.netlify.app/
+
+## Project structure
+
+```
+src/
+  app/                 # Root layout, metadata, home page
+  components/          # Screens, nav, modals, galaxy background
+  context/AppContext.tsx   # Tabs, matching, favorites, plans, persistence
+  data/
+    careers.ts         # Role profiles, skills, companies, events
+    engineeringFields.ts
+    quiz.ts
+    roadmaps.ts
+    projects.ts
+    insights.ts
+  types/index.ts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`AppProvider` in `src/context/AppContext.tsx` is the single client store. Screens live as components; the home page (`src/app/page.tsx`) switches them by `activeTab`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How matching works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Input is split on spaces, commas, slashes, and semicolons.
+2. Each career skill is compared with those tokens (substring match, case-insensitive).
+3. Match % = unique matched skills / required skills.
+4. Results with 0% are dropped; the rest are sorted and the top 8 are shown.
 
-## Learn More
+Presets on the Match screen (Python/ML, React, iOS, DevOps, embedded) are shortcuts into the same engine.
 
-To learn more about Next.js, take a look at the following resources:
+## Data you can extend
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File | Edit to add |
+| --- | --- |
+| `src/data/careers.ts` | New roles, skill lists, company/hackathon links |
+| `src/data/engineeringFields.ts` | Branch overviews and curricula |
+| `src/data/quiz.ts` | Questions and `scores` maps (career id → weight) |
+| `src/data/roadmaps.ts` | Phase lines used by the planner |
+| `src/data/projects.ts` | Project ideas on career detail |
+| `src/data/insights.ts` | Getting-started and interview copy |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Keep career `id` values consistent across quiz scores, roadmaps, and career records.
 
-## Deploy on Vercel
+## Privacy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- No authentication and no remote database.
+- Clearing site data or using **Settings → reset** removes saved progress.
+- Export JSON from Settings if you want a backup.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+Private student project unless you add a license file.
